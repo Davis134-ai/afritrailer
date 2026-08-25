@@ -1,7 +1,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
-const supabaseUrl = 'https://cglqomnrezcpfrnuhnhs.supabase.co'
-const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNnbHFvbW5yZXpjcGZybnVobmhzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA3NDg3NjgsImV4cCI6MjA4NjMyNDc2OH0.XEwj9h-FFpnzUbjtXqnh6fRehf7ZwQEVTyJw20Mh1Zg'
+const supabaseUrl = 'https://uscutgmjzdbadxffcysr.supabase.co'
+const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVzY3V0Z21qemRiYWR4ZmZjeXNyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY1MzM1MTEsImV4cCI6MjEwMjEwOTUxMX0.Z5zxqWTqoZGhowgpsO-ltoaUXewWTxl_6ANXSLOXe_c'
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey)
 

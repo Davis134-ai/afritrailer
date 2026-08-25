@@ -229,6 +229,7 @@
                 <li style="padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.1);"><i class="fas fa-check" style="color: var(--primary-orange); margin-right: 10px;"></i> 5 videos daily limit</li>
                 <li style="padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.1);"><i class="fas fa-check" style="color: var(--primary-orange); margin-right: 10px;"></i> 4 days access only</li>
                 <li style="padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.1);"><i class="fas fa-check" style="color: var(--primary-orange); margin-right: 10px;"></i> No payment required</li>
+                <li style="padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.1);"><i class="fas fa-wallet" style="color: var(--primary-orange); margin-right: 10px;"></i> Requires UGX 5,000+ balance to activate</li>
                 <li style="padding: 8px 0; border-bottom: none;"><i class="fas fa-times" style="color: #f44336; margin-right: 10px;"></i> One time only per account</li>
             </ul>
 
@@ -241,6 +242,11 @@
             <!-- Show expired message if used -->
             <div id="internship-expired" style="display:none;" class="internship-expired">
                 <i class="fas fa-lock"></i> Your internship period has ended. Please upgrade to a paid tier to continue earning.
+            </div>
+
+            <!-- Show low balance message -->
+            <div id="internship-low-balance" style="display:none;" class="internship-expired">
+                <i class="fas fa-wallet"></i> You need a balance of at least UGX 5,000 to activate the internship. Current balance: <span id="current-balance-display">0</span>.
             </div>
 
             <div style="text-align: right; margin-top: 15px;">
@@ -426,7 +432,7 @@
 
             const { data: profile } = await supabase
                 .from('profiles')
-                .select('tier, internship_active, internship_used, internship_start_date')
+                .select('tier, internship_active, internship_used, internship_start_date, balance')
                 .eq('id', user.id)
                 .single();
 
@@ -464,6 +470,7 @@
             const internshipBtn = document.getElementById('btn-internship');
             const countdownDiv = document.getElementById('internship-countdown');
             const expiredDiv = document.getElementById('internship-expired');
+            const lowBalanceDiv = document.getElementById('internship-low-balance');
 
             // Only show internship card if user is on free tier
             if (userTier === 'free') {
@@ -491,24 +498,35 @@
                     internshipBtn.innerHTML = '<i class="fas fa-lock"></i> Internship Ended';
 
                 } else {
-                    // Eligible to join internship
-                    internshipBtn.addEventListener('click', async () => {
+                    // Eligible to join internship (pending balance check)
+                    const userBalance = profile.balance || 0;
+
+                    if (userBalance < 5000) {
+                        lowBalanceDiv.style.display = 'block';
+                        document.getElementById('current-balance-display').textContent = 'UGX ' + userBalance.toLocaleString();
+
+                        internshipBtn.classList.add('btn-disabled');
                         internshipBtn.disabled = true;
-                        internshipBtn.textContent = 'Activating...';
+                        internshipBtn.innerHTML = '<i class="fas fa-wallet"></i> Need UGX 5,000 Balance';
+                    } else {
+                        internshipBtn.addEventListener('click', async () => {
+                            internshipBtn.disabled = true;
+                            internshipBtn.textContent = 'Activating...';
 
-                        const { data, error } = await supabase
-                            .rpc('activate_internship', { user_id: user.id });
+                            const { data, error } = await supabase
+                                .rpc('activate_internship', { user_id: user.id });
 
-                        if (error || data !== 'success') {
-                            alert('Error activating internship: ' + (error?.message || data));
-                            internshipBtn.disabled = false;
-                            internshipBtn.innerHTML = '<i class="fas fa-graduation-cap"></i> Join Internship';
-                            return;
-                        }
+                            if (error || data !== 'success') {
+                                alert('Error activating internship: ' + (error?.message || data));
+                                internshipBtn.disabled = false;
+                                internshipBtn.innerHTML = '<i class="fas fa-graduation-cap"></i> Join Internship';
+                                return;
+                            }
 
-                        alert('🎉 Welcome to your 4-day internship! You can now watch 5 videos per day and earn UGX 200 per video. Good luck!');
-                        window.location.reload();
-                    });
+                            alert('🎉 Welcome to your 4-day internship! You can now watch 5 videos per day and earn UGX 200 per video. Good luck!');
+                            window.location.reload();
+                        });
+                    }
                 }
             }
             // If user is on paid tier, internship card stays hidden
